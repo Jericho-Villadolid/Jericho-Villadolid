@@ -13,7 +13,7 @@ query($login: String!) {
     login
     bio
     followers { totalCount }
-    repositories(first: 6, ownerAffiliations: OWNER, orderBy: {field: PUSHED_AT, direction: DESC}, isFork: false) {
+    repositories(first: 7, ownerAffiliations: OWNER, orderBy: {field: PUSHED_AT, direction: DESC}, isFork: false) {
       totalCount
       nodes {
         name
@@ -67,7 +67,10 @@ def save_svg(filename, content):
         f.write(content.strip())
 
 def build_all(user):
-    repos = user["repositories"]["nodes"]
+    repos = [
+        repo for repo in user["repositories"]["nodes"]
+        if repo["name"].casefold() != user["login"].casefold()
+    ][:6]
     total_repos = user["repositories"]["totalCount"]
     followers = user["followers"]["totalCount"]
     total_stars = sum(r["stargazerCount"] for r in repos)
